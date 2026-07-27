@@ -78,3 +78,11 @@ mark it Not Linked to the user and Not Used for Tracking.)
   session, no wrist-sensor fallback, less battery — even if the strap isn't
   paired to the watch.
 - A real iPhone experience beyond the zones card (history, trends).
+- Tip jar (optional support): StoreKit 2 **consumable** in-app purchases at a
+  few price points (e.g. "Pat of butter" $0.99, "Fresh baguette" $2.99, "Baker's
+  dozen" $4.99), placed on the iPhone companion (better payment UX than the
+  watch). Requirements: create the IAP products in App Store Connect → In-App
+  Purchases; the Paid Applications agreement + tax/banking are already active, so
+  the account is ready. A tip jar is purely optional support with no unlocked
+  content, which keeps App Review straightforward. Nice touch: a cute thank-you
+  animation (extra butter melt) after a tip.
