@@ -2,8 +2,9 @@
 //  FuelBar.swift
 //  Bread or Butter (iOS companion)
 //
-//  Same butter-stick-and-baguette artwork as the watch app, so the phone shows
-//  the identical gauge. Kept as a copy because the iOS app is a separate module.
+//  Same butter-stick-and-baguette artwork + live garnish (butter drips at high
+//  fat, steam at high carbs) as the watch app. Kept as a copy because the iOS
+//  app is a separate module.
 //
 
 import SwiftUI
@@ -67,6 +68,61 @@ private struct BaguetteIcon: View {
     }
 }
 
+/// Live steam (over the baguette, grows with carbs) and butter drips (over the
+/// butter, grow with fat). Drawn on top of the icons, under the divider.
+private struct Garnish: View {
+    var fatFraction: Double
+
+    var body: some View {
+        TimelineView(.animation) { timeline in
+            Canvas { ctx, size in
+                let t = timeline.date.timeIntervalSinceReferenceDate
+                let w = size.width, h = size.height
+                let seam = w * min(max(fatFraction, 0), 1)
+                let carb = 1 - fatFraction
+
+                let steamAlpha = smoothstep(0.30, 0.70, carb)
+                if steamAlpha > 0.02 {
+                    let region = CGRect(x: seam, y: 0, width: w - seam, height: h)
+                    let xs = [0.32, 0.52, 0.72, 0.6]
+                    for i in 0..<4 {
+                        let phase = ((t / 1.7) + Double(i) * 0.27).truncatingRemainder(dividingBy: 1)
+                        let sway = sin((phase * 2 + Double(i)) * .pi) * region.width * 0.03
+                        let x = region.minX + region.width * xs[i] + sway
+                        let yStart = region.minY + region.height * 0.55
+                        let yTop = region.minY + region.height * 0.04
+                        let y = yStart - phase * (yStart - yTop)
+                        let r = region.height * (0.07 + 0.05 * phase)
+                        let a = steamAlpha * sin(phase * .pi) * 0.55
+                        let puff = Path(ellipseIn: CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2))
+                        ctx.fill(puff, with: .color(.white.opacity(a)))
+                    }
+                }
+
+                let dripAlpha = smoothstep(0.55, 0.90, fatFraction)
+                if dripAlpha > 0.02 && seam > w * 0.08 {
+                    let region = CGRect(x: 0, y: 0, width: seam, height: h)
+                    let xs = [0.28, 0.55, 0.78]
+                    for i in 0..<3 {
+                        let phase = ((t / 2.1) + Double(i) * 0.4).truncatingRemainder(dividingBy: 1)
+                        let x = region.minX + region.width * xs[i]
+                        let yStart = region.maxY - region.height * 0.46
+                        let yEnd = region.maxY - region.height * 0.06
+                        let y = yStart + phase * (yEnd - yStart)
+                        let rw = region.height * 0.06
+                        let rh = region.height * (0.09 + 0.04 * phase)
+                        let fadeIn = min(1, phase * 5)
+                        let fadeOut = 1 - smoothstep(0.75, 1, phase)
+                        let a = dripAlpha * fadeIn * fadeOut
+                        let drop = Path(ellipseIn: CGRect(x: x - rw, y: y - rh, width: rw * 2, height: rh * 2))
+                        ctx.fill(drop, with: .color(.butterStroke.opacity(a)))
+                    }
+                }
+            }
+        }
+    }
+}
+
 /// The complete ratio bar. `fatFraction` (0...1) sets where the divider sits.
 struct FuelRatioBar: View {
     var fatFraction: Double
@@ -83,6 +139,8 @@ struct FuelRatioBar: View {
 
                 BaguetteIcon()
                     .mask(alignment: .trailing) { Rectangle().frame(width: max(0, w - seam)) }
+
+                Garnish(fatFraction: fatFraction)
 
                 Capsule()
                     .fill(Color(white: 0.96))

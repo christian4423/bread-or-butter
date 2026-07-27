@@ -7,6 +7,9 @@
 //  sits exactly at the fat-vs-carb boundary. Both icons are drawn full-width
 //  and masked at the seam so they keep their natural shape as the ratio moves.
 //
+//  A live garnish sits on top: butter melts and drips when fat is high, and
+//  steam rises off the baguette when carbs are high.
+//
 
 import SwiftUI
 
@@ -31,12 +34,10 @@ private struct ButterIcon: View {
             ctx.fill(stickPath, with: .color(.butterFill))
             ctx.stroke(stickPath, with: .color(.butterStroke), lineWidth: lw)
 
-            // Soft top highlight to give the pat a little dimension.
             let hi = Path(roundedRect: CGRect(x: w * 0.05, y: h * 0.31, width: w * 0.90, height: h * 0.15),
                           cornerRadius: h * 0.075)
             ctx.fill(hi, with: .color(.butterHighlight))
 
-            // Segment ticks along the top, like a wrapped stick of butter.
             for fx in stride(from: 0.12, through: 0.88, by: 0.12) {
                 var tick = Path()
                 tick.move(to: CGPoint(x: w * fx, y: h * 0.30))
@@ -47,7 +48,7 @@ private struct ButterIcon: View {
     }
 }
 
-/// A French baguette, pointed on the right, drawn to fill its bounds.
+/// A French baguette drawn to fill its bounds.
 private struct BaguetteIcon: View {
     var body: some View {
         Canvas { ctx, size in
@@ -60,13 +61,69 @@ private struct BaguetteIcon: View {
             ctx.stroke(body, with: .color(.breadStroke),
                        style: StrokeStyle(lineWidth: lw, lineJoin: .round))
 
-            // Diagonal crust scores across the loaf.
             for sx in stride(from: 0.40, through: 0.82, by: 0.14) {
                 var slash = Path()
                 slash.move(to: CGPoint(x: w * sx, y: h * 0.54))
                 slash.addLine(to: CGPoint(x: w * (sx + 0.05), y: h * 0.30))
                 ctx.stroke(slash, with: .color(.breadScore),
                            style: StrokeStyle(lineWidth: h * 0.06, lineCap: .round))
+            }
+        }
+    }
+}
+
+/// Live steam (over the baguette, grows with carbs) and butter drips (over the
+/// butter, grow with fat). Drawn on top of the icons, under the divider.
+private struct Garnish: View {
+    var fatFraction: Double
+
+    var body: some View {
+        TimelineView(.animation) { timeline in
+            Canvas { ctx, size in
+                let t = timeline.date.timeIntervalSinceReferenceDate
+                let w = size.width, h = size.height
+                let seam = w * min(max(fatFraction, 0), 1)
+                let carb = 1 - fatFraction
+
+                // Steam rising off the baguette (right of the seam).
+                let steamAlpha = smoothstep(0.30, 0.70, carb)
+                if steamAlpha > 0.02 {
+                    let region = CGRect(x: seam, y: 0, width: w - seam, height: h)
+                    let xs = [0.32, 0.52, 0.72, 0.6]
+                    for i in 0..<4 {
+                        let phase = ((t / 1.7) + Double(i) * 0.27).truncatingRemainder(dividingBy: 1)
+                        let sway = sin((phase * 2 + Double(i)) * .pi) * region.width * 0.03
+                        let x = region.minX + region.width * xs[i] + sway
+                        let yStart = region.minY + region.height * 0.55
+                        let yTop = region.minY + region.height * 0.04
+                        let y = yStart - phase * (yStart - yTop)
+                        let r = region.height * (0.07 + 0.05 * phase)
+                        let a = steamAlpha * sin(phase * .pi) * 0.55
+                        let puff = Path(ellipseIn: CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2))
+                        ctx.fill(puff, with: .color(.white.opacity(a)))
+                    }
+                }
+
+                // Butter melting and dripping (left of the seam).
+                let dripAlpha = smoothstep(0.55, 0.90, fatFraction)
+                if dripAlpha > 0.02 && seam > w * 0.08 {
+                    let region = CGRect(x: 0, y: 0, width: seam, height: h)
+                    let xs = [0.28, 0.55, 0.78]
+                    for i in 0..<3 {
+                        let phase = ((t / 2.1) + Double(i) * 0.4).truncatingRemainder(dividingBy: 1)
+                        let x = region.minX + region.width * xs[i]
+                        let yStart = region.maxY - region.height * 0.46
+                        let yEnd = region.maxY - region.height * 0.06
+                        let y = yStart + phase * (yEnd - yStart)
+                        let rw = region.height * 0.06
+                        let rh = region.height * (0.09 + 0.04 * phase)
+                        let fadeIn = min(1, phase * 5)
+                        let fadeOut = 1 - smoothstep(0.75, 1, phase)
+                        let a = dripAlpha * fadeIn * fadeOut
+                        let drop = Path(ellipseIn: CGRect(x: x - rw, y: y - rh, width: rw * 2, height: rh * 2))
+                        ctx.fill(drop, with: .color(.butterStroke.opacity(a)))
+                    }
+                }
             }
         }
     }
@@ -88,6 +145,8 @@ struct FuelRatioBar: View {
 
                 BaguetteIcon()
                     .mask(alignment: .trailing) { Rectangle().frame(width: max(0, w - seam)) }
+
+                Garnish(fatFraction: fatFraction)
 
                 // The sliding divider — a little butter knife between the two.
                 Capsule()
