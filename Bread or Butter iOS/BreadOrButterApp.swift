@@ -20,12 +20,25 @@ struct BreadOrButterApp: App {
 
 struct PhoneView: View {
     @StateObject private var health = HealthKitManager()
+    @StateObject private var strap = StrapHeartRateManager()
+
+    @State private var now = Date()
+    private let ticker = Timer.publish(every: 2, on: .main, in: .common).autoconnect()
 
     private let butter = Color(red: 0.953, green: 0.792, blue: 0.376)
     private let bread = Color(red: 0.910, green: 0.604, blue: 0.235)
     private let fatColor = Color(red: 0.85, green: 0.62, blue: 0.12)
 
-    /// The most recent reading, if it's fresh enough to be meaningful (< 2h old).
+    /// Live reading straight from a Bluetooth strap, if one is connected and
+    /// streaming. Turns the phone into a standalone live gauge — no watch, no
+    /// workout required.
+    private var liveStrap: (bpm: Int, zone: Int, fat: Double)? {
+        guard let hr = strap.heartRate, !strap.isStale(asOf: now) else { return nil }
+        let fat = FuelSplit.from(intensityFractionOfMax: hr / health.maxHR).fatFraction
+        return (Int(hr.rounded()), health.zones.zone(for: hr), fat)
+    }
+
+    /// The most recent HealthKit reading, if it's fresh enough to be meaningful (< 2h old).
     private var recent: (bpm: Int, zone: Int, fat: Double)? {
         guard let hr = health.latestHeartRate, let date = health.latestSampleDate,
               Date().timeIntervalSince(date) < 2 * 3600 else { return nil }
@@ -33,7 +46,7 @@ struct PhoneView: View {
         return (Int(hr.rounded()), health.zones.zone(for: hr), fat)
     }
 
-    private var displayFat: Double { recent?.fat ?? 0.62 }
+    private var displayFat: Double { liveStrap?.fat ?? recent?.fat ?? 0.62 }
 
     var body: some View {
         ZStack {
@@ -50,6 +63,7 @@ struct PhoneView: View {
                     VStack(spacing: 10) {
                         FuelGauge(fatFraction: displayFat)
                             .frame(height: 150)
+                            .animation(.spring(response: 0.55, dampingFraction: 0.8), value: displayFat)
                         HStack {
                             Text("fat").foregroundStyle(fatColor)
                             Spacer()
@@ -58,16 +72,22 @@ struct PhoneView: View {
                         .font(.headline)
                         .padding(.horizontal, 6)
 
-                        if let r = recent {
+                        if let s = liveStrap {
+                            Label("Live  \(s.bpm) BPM · Zone \(s.zone)", systemImage: "dot.radiowaves.left.and.right")
+                                .font(.subheadline.weight(.semibold))
+                                .foregroundStyle(.green)
+                        } else if let r = recent {
                             Text("Last reading  \(r.bpm) BPM · Zone \(r.zone)")
                                 .font(.subheadline.weight(.medium))
                                 .foregroundStyle(.secondary)
                         } else {
-                            Text("Open on your Apple Watch during a workout for a live reading.")
+                            Text("Connect a Bluetooth strap below, or open on your Apple Watch during a workout.")
                                 .font(.footnote)
                                 .foregroundStyle(.secondary)
                                 .multilineTextAlignment(.center)
                         }
+
+                        strapButton
                     }
                     .padding(.horizontal, 24)
 
@@ -83,6 +103,31 @@ struct PhoneView: View {
             }
         }
         .onAppear { health.requestAuthorization() }
+        .onReceive(ticker) { now = $0 }
+    }
+
+    /// Toggle the Bluetooth strap on/off, with live status as the label.
+    private var strapButton: some View {
+        Button {
+            strap.wantsStrap.toggle()
+        } label: {
+            Label(strapButtonText, systemImage: "dot.radiowaves.left.and.right")
+                .font(.subheadline.weight(.medium))
+        }
+        .buttonStyle(.bordered)
+        .tint(strap.isConnected ? .green : .accentColor)
+        .padding(.top, 2)
+    }
+
+    private var strapButtonText: String {
+        guard strap.wantsStrap else { return "Connect heart-rate strap" }
+        switch strap.status {
+        case .connected:    return "Disconnect \(strap.deviceName ?? "strap")"
+        case .scanning, .connecting, .idle: return "Searching for strap…"
+        case .poweredOff:   return "Turn on Bluetooth"
+        case .unauthorized: return "Allow Bluetooth in Settings"
+        case .unsupported:  return "Bluetooth unavailable"
+        }
     }
 
     private var zonesCard: some View {

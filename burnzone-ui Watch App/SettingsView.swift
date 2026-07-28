@@ -10,6 +10,7 @@ import SwiftUI
 
 struct SettingsView: View {
     @EnvironmentObject private var health: HealthKitManager
+    @EnvironmentObject private var strap: StrapHeartRateManager
 
     @AppStorage(SettingsKey.maxHROverrideEnabled) private var maxHROverrideEnabled = false
     @AppStorage(SettingsKey.maxHROverride) private var maxHROverride = SettingsDefault.maxHROverride
@@ -22,6 +23,17 @@ struct SettingsView: View {
 
     var body: some View {
         Form {
+            Section {
+                Toggle("Heart-rate strap", isOn: $strap.wantsStrap)
+                if strap.wantsStrap {
+                    autoLabel(strapStatusText)
+                }
+            } header: {
+                Text("📡 Bluetooth strap")
+            } footer: {
+                Text("Read your pulse straight from a Bluetooth strap (e.g. Polar H10) — no workout needed. Preferred over Apple Health when connected.")
+            }
+
             Section {
                 Toggle("Stimulant offset", isOn: $medOffsetEnabled)
                 if medOffsetEnabled {
@@ -110,10 +122,22 @@ struct SettingsView: View {
         let age = ageOverrideEnabled ? Int(ageOverride) : (health.age ?? SettingsDefault.fallbackAge)
         return 220 - age
     }
+
+    private var strapStatusText: String {
+        switch strap.status {
+        case .connected:    return strap.deviceName ?? "Connected"
+        case .scanning, .connecting, .idle: return "Searching…"
+        case .poweredOff:   return "Bluetooth off"
+        case .unauthorized: return "Bluetooth not allowed"
+        case .unsupported:  return "Not available"
+        }
+    }
 }
 
 #Preview {
     NavigationStack {
-        SettingsView().environmentObject(HealthKitManager())
+        SettingsView()
+            .environmentObject(HealthKitManager())
+            .environmentObject(StrapHeartRateManager())
     }
 }
