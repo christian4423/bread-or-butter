@@ -150,8 +150,8 @@ struct ContentView: View {
 
     private var hintView: some View {
         VStack(spacing: 8) {
-            FuelGauge(fatFraction: 0.5)
-                .frame(height: 64)
+            FuelRatioBar(fatFraction: 0.5)
+                .frame(height: 40)
                 .opacity(0.3)
                 .padding(.horizontal, 10)
             Text("Live fat vs. carb burn, read from your heart rate.")
