@@ -48,8 +48,8 @@ struct PhoneView: View {
                         .padding(.top, 20)
 
                     VStack(spacing: 10) {
-                        FuelRatioBar(fatFraction: displayFat)
-                            .frame(height: 116)
+                        FuelGauge(fatFraction: displayFat)
+                            .frame(height: 150)
                         HStack {
                             Text("fat").foregroundStyle(fatColor)
                             Spacer()

@@ -105,8 +105,8 @@ struct ContentView: View {
         return VStack(spacing: 8) {
             Spacer(minLength: 0)
 
-            FuelRatioBar(fatFraction: fuel.fatFraction)
-                .frame(height: 58)
+            FuelGauge(fatFraction: fuel.fatFraction)
+                .frame(height: 92)
                 .animation(.spring(response: 0.55, dampingFraction: 0.8), value: fuel.fatFraction)
 
             HStack(alignment: .firstTextBaseline) {
@@ -150,8 +150,8 @@ struct ContentView: View {
 
     private var hintView: some View {
         VStack(spacing: 8) {
-            FuelRatioBar(fatFraction: 0.5)
-                .frame(height: 40)
+            FuelGauge(fatFraction: 0.5)
+                .frame(height: 64)
                 .opacity(0.3)
                 .padding(.horizontal, 10)
             Text("Live fat vs. carb burn, read from your heart rate.")
