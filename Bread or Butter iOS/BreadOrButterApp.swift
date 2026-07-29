@@ -23,6 +23,7 @@ struct PhoneView: View {
     @StateObject private var strap = StrapHeartRateManager()
 
     @State private var now = Date()
+    @State private var showingTips = false
     private let ticker = Timer.publish(every: 2, on: .main, in: .common).autoconnect()
 
     private let butter = Color(red: 0.953, green: 0.792, blue: 0.376)
@@ -94,6 +95,15 @@ struct PhoneView: View {
                     zonesCard
                         .padding(.horizontal, 20)
 
+                    Button {
+                        showingTips = true
+                    } label: {
+                        Label("Leave a tip", systemImage: "heart.fill")
+                            .font(.subheadline.weight(.semibold))
+                    }
+                    .buttonStyle(.bordered)
+                    .tint(bread)
+
                     Text("Estimate, not medical advice.")
                         .font(.caption2)
                         .foregroundStyle(.tertiary)
@@ -104,6 +114,7 @@ struct PhoneView: View {
         }
         .onAppear { health.requestAuthorization() }
         .onReceive(ticker) { now = $0 }
+        .sheet(isPresented: $showingTips) { TipJarView() }
     }
 
     /// Toggle the Bluetooth strap on/off, with live status as the label.

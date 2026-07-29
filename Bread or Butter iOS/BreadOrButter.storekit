@@ -1,0 +1,64 @@
+{
+  "identifier" : "B0B7EA00-1EA5-4000-B00B-BREADORBUTTER",
+  "nonRenewingSubscriptions" : [],
+  "products" : [
+    {
+      "displayPrice" : "0.99",
+      "familyShareable" : false,
+      "internalID" : "6793000001",
+      "localizations" : [
+        {
+          "description" : "A small thank-you — nothing unlocked.",
+          "displayName" : "A pat of butter",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.matsoukis.bread-and-butter.tip.small",
+      "referenceName" : "Tip — Small",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "2.99",
+      "familyShareable" : false,
+      "internalID" : "6793000002",
+      "localizations" : [
+        {
+          "description" : "A generous thank-you — nothing unlocked.",
+          "displayName" : "A warm slice",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.matsoukis.bread-and-butter.tip.medium",
+      "referenceName" : "Tip — Medium",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "4.99",
+      "familyShareable" : false,
+      "internalID" : "6793000003",
+      "localizations" : [
+        {
+          "description" : "A big thank-you — nothing unlocked.",
+          "displayName" : "The whole loaf",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.matsoukis.bread-and-butter.tip.large",
+      "referenceName" : "Tip — Large",
+      "type" : "Consumable"
+    }
+  ],
+  "settings" : {
+    "_applicationInternalID" : "6792948473",
+    "_developerTeamID" : "442ZGJTQRG",
+    "_failTransactionsEnabled" : false,
+    "_locale" : "en_US",
+    "_storefront" : "USA",
+    "_storeKitErrors" : []
+  },
+  "subscriptionGroups" : [],
+  "version" : {
+    "major" : 3,
+    "minor" : 0
+  }
+}
