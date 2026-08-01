@@ -26,24 +26,39 @@ that shows your estimated fat-vs-carb mix as you move. Ease off and the butter
 grows; push harder and the bread takes over.
 
 HOW IT WORKS
-• Start a workout in Apple's Workout app, then open Bread or Butter.
-• It reads your live heart rate and maps your intensity to an estimated fat/carb
-  split using the classic "crossover" curve.
-• See your current BPM and heart-rate zone (1–5), based on your heart-rate
-  reserve (Karvonen).
+• Connect a Bluetooth heart-rate strap (like a Polar H10) and see your fuel mix
+  live the moment you open the app — on your watch or iPhone, no workout needed.
+• No strap? Start a workout in Apple's Workout app, then open Bread or Butter on
+  your watch for a live reading.
+• Either way, it maps your intensity to an estimated fat/carb split using the
+  classic "crossover" curve, and shows your BPM and heart-rate zone (1–5) from
+  your heart-rate reserve (Karvonen).
 
 FEATURES
-• A playful butter-and-baguette ratio bar with smooth animation
+• A playful butter-and-baguette ratio bar with smooth animation — with butter
+  drips at high fat and steam rising off the bread at high carbs
+• Bluetooth heart-rate straps: pair a Polar H10 or any standard BLE strap for
+  instant, real-time readings — watch or iPhone, no workout required
+• iPhone companion: your heart-rate zones, the fat/carb split per zone, and a
+  live gauge whenever a strap is connected
 • Heart-rate zones from your resting heart rate and age — read automatically
   from Health, or set your own in Settings
 • Medication offset: if a stimulant raises your heart rate, subtract a few BPM
   so your zones reflect true effort
-• Private by design: everything stays on your Apple Watch. No account, no
-  tracking, no ads.
+• Optional tip jar: if the app made you smile, you can leave a tip — nothing to
+  unlock, just a thank-you
+• Private by design: everything stays on your devices. No account, no tracking,
+  no ads.
 
 Bread or Butter is made for curiosity and motivation — not medical use. The
 fat/carb split and heart-rate zones are ballpark, textbook estimates, not
 measurements or medical advice.
+
+## What's New (1.1)
+NEW: Connect a Bluetooth heart-rate strap (like a Polar H10) to see your fuel mix
+live — on your watch or iPhone, no workout needed. The iPhone becomes a live
+gauge of its own when a strap is connected. Added an optional tip jar, too, if
+you'd like to say thanks. 🧈🍞
 
 ## What's New (first release)
 First release. See your live fat-vs-carb fuel mix, heart-rate zone, and BPM while
