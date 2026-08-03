@@ -13,7 +13,7 @@
           "locale" : "en_US"
         }
       ],
-      "productID" : "com.matsoukis.bread-and-butter.tip.small",
+      "productID" : "com.matsoukis.bread_and_butter.tip.small",
       "referenceName" : "Tip — Small",
       "type" : "Consumable"
     },
@@ -28,7 +28,7 @@
           "locale" : "en_US"
         }
       ],
-      "productID" : "com.matsoukis.bread-and-butter.tip.medium",
+      "productID" : "com.matsoukis.bread_and_butter.tip.medium",
       "referenceName" : "Tip — Medium",
       "type" : "Consumable"
     },
@@ -43,7 +43,7 @@
           "locale" : "en_US"
         }
       ],
-      "productID" : "com.matsoukis.bread-and-butter.tip.large",
+      "productID" : "com.matsoukis.bread_and_butter.tip.large",
       "referenceName" : "Tip — Large",
       "type" : "Consumable"
     }

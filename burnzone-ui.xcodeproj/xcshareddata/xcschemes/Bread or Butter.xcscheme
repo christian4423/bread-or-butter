@@ -50,6 +50,9 @@
             ReferencedContainer = "container:burnzone-ui.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
+      <StoreKitConfigurationFileReference
+         identifier = "../../Bread or Butter iOS/BreadOrButter.storekit">
+      </StoreKitConfigurationFileReference>
    </LaunchAction>
    <ProfileAction
       buildConfiguration = "Release"

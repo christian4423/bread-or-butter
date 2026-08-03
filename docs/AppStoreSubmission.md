@@ -88,7 +88,7 @@ mark it Not Linked to the user and Not Used for Tracking.)
 
 ## 1.1 update checklist
 
-- [ ] On‑device test: BLE strap (Polar H10) connects and the gauge tracks live —
+- [x] On‑device test: BLE strap (Polar H10) connects and the gauge tracks live —
       on both the watch and the iPhone.
 - [ ] Simulator test: tip jar via the bundled `.storekit` config (buy each tier,
       confirm the thank‑you state).
@@ -104,9 +104,9 @@ mark it Not Linked to the user and Not Used for Tracking.)
 
 - Three **Consumable** IAPs, iPhone only. Create in App Store Connect → your app
   → **In-App Purchases**, with these exact Product IDs (must match `TipJar.swift`):
-  - `com.matsoukis.bread-and-butter.tip.small` → $0.99 (Tier — "A pat of butter")
-  - `com.matsoukis.bread-and-butter.tip.medium` → $2.99 ("A warm slice")
-  - `com.matsoukis.bread-and-butter.tip.large` → $4.99 ("The whole loaf")
+  - `com.matsoukis.bread_and_butter.tip.small` → $0.99 (Tier — "A pat of butter")
+  - `com.matsoukis.bread_and_butter.tip.medium` → $2.99 ("A warm slice")
+  - `com.matsoukis.bread_and_butter.tip.large` → $4.99 ("The whole loaf")
 - They unlock nothing — the app finishes the transaction and shows a thank‑you.
   No restore flow is needed (consumables aren't restorable, and nothing is gated).
 - New IAPs are reviewed **with the 1.1 build** in the same submission; attach all

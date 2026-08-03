@@ -21,6 +21,7 @@ struct BreadOrButterApp: App {
 struct PhoneView: View {
     @StateObject private var health = HealthKitManager()
     @StateObject private var strap = StrapHeartRateManager()
+    @StateObject private var tipJar = TipJar()
 
     @State private var now = Date()
     @State private var showingTips = false
@@ -114,7 +115,7 @@ struct PhoneView: View {
         }
         .onAppear { health.requestAuthorization() }
         .onReceive(ticker) { now = $0 }
-        .sheet(isPresented: $showingTips) { TipJarView() }
+        .sheet(isPresented: $showingTips) { TipJarView(jar: tipJar) }
     }
 
     /// Toggle the Bluetooth strap on/off, with live status as the label.

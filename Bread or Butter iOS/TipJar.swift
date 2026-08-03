@@ -18,18 +18,42 @@ import StoreKit
 @MainActor
 final class TipJar: ObservableObject {
 
+    // Product IDs use underscores, not hyphens — App Store Connect product IDs
+    // allow letters, numbers, periods, and underscores only (no "-").
+    static let smallID = "com.matsoukis.bread_and_butter.tip.small"    // $0.99
+    static let mediumID = "com.matsoukis.bread_and_butter.tip.medium"  // $2.99
+    static let largeID = "com.matsoukis.bread_and_butter.tip.large"    // $4.99
+
     /// Consumable product IDs, smallest → largest. Must match App Store Connect.
-    static let productIDs = [
-        "com.matsoukis.bread-and-butter.tip.small",   // $0.99
-        "com.matsoukis.bread-and-butter.tip.medium",  // $2.99
-        "com.matsoukis.bread-and-butter.tip.large",   // $4.99
-    ]
+    static let productIDs = [smallID, mediumID, largeID]
 
     @Published private(set) var products: [Product] = []
     @Published private(set) var isLoading = false
     @Published private(set) var purchasing: Product.ID?
     @Published private(set) var didTip = false
     @Published var errorMessage: String?
+
+    /// A long-lived listener for transactions that arrive outside of a direct
+    /// `purchase()` call — Ask to Buy approvals, purchases interrupted last
+    /// session, or a tip made on another device. Started at launch so no
+    /// successful purchase is ever missed (StoreKit best practice). Consumables
+    /// unlock nothing, so we simply finish each one.
+    private var updatesListener: Task<Void, Never>?
+
+    init() {
+        updatesListener = Task { [weak self] in
+            for await update in Transaction.updates {
+                guard self != nil else { return }
+                if case .verified(let transaction) = update {
+                    await transaction.finish()
+                }
+            }
+        }
+    }
+
+    deinit {
+        updatesListener?.cancel()
+    }
 
     /// Load products once. Safe to call repeatedly (e.g. from `.task`).
     func load() async {
@@ -68,7 +92,7 @@ final class TipJar: ObservableObject {
 }
 
 struct TipJarView: View {
-    @StateObject private var jar = TipJar()
+    @ObservedObject var jar: TipJar
     @Environment(\.dismiss) private var dismiss
 
     private let butter = Color(red: 0.953, green: 0.792, blue: 0.376)
@@ -167,16 +191,12 @@ struct TipJarView: View {
     /// A playful label per tier, falling back to the store display name.
     private func tipLabel(for product: Product) -> String {
         switch product.id {
-        case Self.smallID:  return "A pat of butter"
-        case Self.mediumID: return "A warm slice"
-        case Self.largeID:  return "The whole loaf"
-        default:            return product.displayName
+        case TipJar.smallID:  return "A pat of butter"
+        case TipJar.mediumID: return "A warm slice"
+        case TipJar.largeID:  return "The whole loaf"
+        default:              return product.displayName
         }
     }
-
-    private static let smallID = "com.matsoukis.bread-and-butter.tip.small"
-    private static let mediumID = "com.matsoukis.bread-and-butter.tip.medium"
-    private static let largeID = "com.matsoukis.bread-and-butter.tip.large"
 
     private var thankYou: some View {
         VStack(spacing: 16) {
@@ -198,5 +218,5 @@ struct TipJarView: View {
 }
 
 #Preview {
-    TipJarView()
+    TipJarView(jar: TipJar())
 }
