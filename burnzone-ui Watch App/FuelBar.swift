@@ -116,7 +116,9 @@ private struct Garnish: View {
                 let carb = 1 - fatFraction
 
                 // Wavy steam rising off the baguette into the headroom above.
-                let steamAlpha = smoothstep(0.28, 0.68, carb)
+                // Only steam once carbs are the majority (>50%), ramping up as
+                // they dominate — mirrors the butter drips below.
+                let steamAlpha = smoothstep(0.50, 0.85, carb)
                 if steamAlpha > 0.02 {
                     let x0 = seam, bw = w - seam
                     let breadTop = barTop + barHeight * 0.18
@@ -137,13 +139,20 @@ private struct Garnish: View {
                             let p = CGPoint(x: xx, y: yy)
                             if s == 0 { wisp.move(to: p) } else { wisp.addLine(to: p) }
                         }
-                        ctx.stroke(wisp, with: .color(.white.opacity(a)),
-                                   style: StrokeStyle(lineWidth: barHeight * 0.05, lineCap: .round, lineJoin: .round))
+                        // Soft shadow (scaled to the wisp's own opacity) so the
+                        // white steam stays legible on a light background.
+                        var wispCtx = ctx
+                        wispCtx.addFilter(.shadow(color: .black.opacity(a * 0.7),
+                                                  radius: barHeight * 0.05, x: 0, y: barHeight * 0.015))
+                        wispCtx.stroke(wisp, with: .color(.white.opacity(a)),
+                                       style: StrokeStyle(lineWidth: barHeight * 0.05, lineCap: .round, lineJoin: .round))
                     }
                 }
 
                 // Butter melting and dripping, within the bar band.
-                let dripAlpha = smoothstep(0.55, 0.90, fatFraction)
+                // Only drip once fat is the majority (>50%), ramping up as it
+                // dominates — mirrors the steam above.
+                let dripAlpha = smoothstep(0.50, 0.85, fatFraction)
                 if dripAlpha > 0.02 && seam > w * 0.08 {
                     let xs = [0.28, 0.55, 0.78]
                     for i in 0..<3 {
