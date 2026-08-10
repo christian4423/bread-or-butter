@@ -90,13 +90,13 @@ mark it Not Linked to the user and Not Used for Tracking.)
 
 - [x] On‑device test: BLE strap (Polar H10) connects and the gauge tracks live —
       on both the watch and the iPhone.
-- [ ] Simulator test: tip jar via the bundled `.storekit` config (buy each tier,
+- [x] Simulator test: tip jar via the bundled `.storekit` config (buy each tier,
       confirm the thank‑you state).
-- [ ] Create the three Consumable tip IAPs in App Store Connect (exact Product
-      IDs above) with display name, description, and a review screenshot each.
-- [ ] Bump the build number (and set `MARKETING_VERSION` to 1.1).
-- [ ] Merge `v2` → `main`.
-- [ ] Archive + upload (`./xcode-task2.sh`).
+- [x] Create the three Consumable tip IAPs in App Store Connect (exact Product
+      IDs above, underscores) with display name, description, and a review screenshot each.
+- [x] Bump the build number (2) and set `MARKETING_VERSION` to 1.1.
+- [x] Merge `v2` → `main` (release commit).
+- [ ] Archive + upload (`./xcode-task2.sh`).  ← run this next
 - [ ] Attach the build **and** the three IAPs to the 1.1 version; paste the
       updated review notes; add the 1.1 "What's New"; submit.
 
